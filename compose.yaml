@@ -1,0 +1,32 @@
+services:
+  dev:
+    build:
+      context: .
+      args:
+        # ALWAYS build the container with the username 'dev', regardless of the host.
+        USERNAME: dev
+    working_dir: /workspace
+
+    volumes:
+      # Use the USERNAME from the .env file ONLY for the host path.
+      - "/Users/${USERNAME:-han}/workspace:/workspace" # host:container
+
+      # The paths inside the container must now match the fixed username 'dev'.
+      - pip-cache:/home/dev/.cache/pip
+      - npm-cache:/home/dev/.npm
+
+      # (optional) forward SSH agent for private Git
+      - type: bind
+        source: ${SSH_AUTH_SOCK:-/tmp/none}
+        target: /ssh-agent
+
+    environment:
+      SSH_AUTH_SOCK: /ssh-agent
+
+    init: true
+    # Keep the container running
+    tty: true
+
+volumes:
+  pip-cache: {}
+  npm-cache: {}
